@@ -58,7 +58,7 @@ aside{display:grid;gap:26px}
 background:repeating-linear-gradient(90deg,#240d0b 0 38px,#4a1512 38px 52px),#240d0b;box-shadow:5px 6px 0 rgba(0,0,0,.45)}
 .stage .floor{height:26px;margin:-6px -10px 0;background:var(--card2);border-top:4px solid var(--ink);
 background-image:repeating-linear-gradient(90deg,transparent 0 40px,rgba(80,40,10,.25) 40px 42px)}
-.stage .mascot svg{width:200px;height:220px;max-width:60vw;cursor:pointer;display:block;margin:6px auto 0}
+.arena{position:relative;height:172px;margin-top:6px}.arena .mascot{position:absolute;bottom:-6px;left:20px;width:150px;transition:left var(--dur,1s) linear}.arena .mascot svg{width:150px;height:165px;cursor:pointer;display:block}.mascot.left svg{transform:scaleX(-1)}
 .bubble{position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;margin:0 8px;min-height:3.2em;font-family:var(--hand);font-size:17px;animation:pop .35s}
 .bubble::after{content:"";position:absolute;bottom:-12px;left:50%;margin-left:-9px;width:16px;height:16px;background:var(--paper);border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
 .status{margin-top:16px;font-weight:700;color:var(--ink)}
@@ -117,6 +117,16 @@ box-shadow:3px 3px 0 rgba(0,0,0,.35);transition:transform .2s;clip-path:polygon(
 .cf{animation:fall 2s linear infinite}
 @keyframes fall{from{transform:translateY(-30px) rotate(0)}to{transform:translateY(240px) rotate(540deg)}}
 .pap.hop .body{animation:jump .35s 2}
+select{width:100%;padding:8px;border:3px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+summary{cursor:pointer;font-family:var(--hand);font-size:17px}
+.note .t{cursor:pointer}.note .n2{font-style:italic}
+.stat.gold b{color:#a8801a}.missed h2{color:var(--orange)}.due h2{color:#a8801a}
+.legL{transform-origin:90px 172px}.legR{transform-origin:110px 172px}
+.walking .legL{animation:step .4s ease-in-out infinite}.walking .legR{animation:step .4s ease-in-out infinite reverse}
+@keyframes step{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
+.walking .body{animation:bob .4s ease-in-out infinite}
+.waving .armR{animation:wave2 .3s ease-in-out 6!important}
+@keyframes wave2{50%{transform:rotate(-55deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -135,19 +145,26 @@ box-shadow:3px 3px 0 rgba(0,0,0,.35);transition:transform .2s;clip-path:polygon(
 <div id="app" class="shell hidden">
   <aside>
     <div>
-      <div class="stage"><div class="bubble" id="msg"></div><div class="mascot"></div><div class="floor"></div></div>
+      <div class="stage"><div class="bubble" id="msg"></div><div class="arena"><div class="mascot"></div></div><div class="floor"></div></div>
       <div class="status"><span id="sub"></span><div class="stats" id="stats"></div></div>
     </div>
-    <div class="card panel">
-      <h3>Neuer Zettel</h3>
+    <div class="card panel" id="formCard">
+      <h3 id="formH">Neuer Zettel</h3>
       <input id="title" placeholder="Was ist zu tun?" autocomplete="off">
-      <input id="due" type="date">
+      <label>Frist bis<input id="due" type="date"></label>
       <div class="row2">
         <button class="chip" data-add="0">Heute</button><button class="chip" data-add="1">Morgen</button>
         <button class="chip" data-add="7">+1 Woche</button><button class="chip" data-add="30">+1 Monat</button>
       </div>
-      <div class="row2"><label><input id="monthly" type="checkbox"> jeden Monat wiederholen</label></div>
-      <button id="addBtn">Aufkleben</button>
+      <details><summary>Mehr Optionen</summary><div class="panel" style="margin-top:8px">
+        <label>Sichtbar ab (leer = sofort)<input id="start" type="date"></label>
+        <label>Wiederholen<select id="rep"><option value="none">einmalig</option><option value="daily">täglich</option><option value="weekly">wöchentlich</option><option value="monthly">monatlich</option><option value="yearly">jährlich</option></select></label>
+        <div class="row2" id="everyRow"><label>alle <input id="every" type="number" min="1" max="52" value="1" style="width:70px"> <span id="unit"></span></label></div>
+        <label id="wdRow">Wochentag (setzt die Frist)<select id="wd"><option value="1">Montag</option><option value="2">Dienstag</option><option value="3">Mittwoch</option><option value="4">Donnerstag</option><option value="5">Freitag</option><option value="6">Samstag</option><option value="0">Sonntag</option></select></label>
+        <div class="row2"><label><input id="imp" type="checkbox"> ⭐ wichtig</label></div>
+        <input id="note" placeholder="Notiz (optional)" autocomplete="off">
+      </div></details>
+      <button id="addBtn">Aufkleben</button><button class="ghost hidden" id="cancelEdit" style="color:var(--ink)">Abbrechen</button>
     </div>
     <button class="ghost" id="cogBtn">⚙ Einstellungen</button>
     <div class="card panel hidden" id="settings">
@@ -155,6 +172,8 @@ box-shadow:3px 3px 0 rgba(0,0,0,.35);transition:transform .2s;clip-path:polygon(
       <label>Tage, bis "Abgelaufen" erscheint<input id="sGrace" type="number" min="0" max="365"></label>
       <label>"Bevorstehend" zeigen ab (Tage vorher)<input id="sSoon" type="number" min="1" max="365"></label>
       <label>Akzentfarbe<input id="sAccent" type="color"></label>
+      <label>Redseligkeit<select id="sTalk"><option value="0">still</option><option value="1">normal</option><option value="2">Quasselstrippe</option></select></label>
+      <div class="row2"><label><input id="sRoam" type="checkbox"> Figur läuft herum</label></div>
       <div class="row2"><button id="saveSet">Speichern</button><button class="ghost" id="logout" style="color:var(--ink)">Sperren</button></div>
     </div>
   </aside>
@@ -167,7 +186,7 @@ box-shadow:3px 3px 0 rgba(0,0,0,.35);transition:transform .2s;clip-path:polygon(
 const SUPABASE_URL = "https://cafcrjlpxunxkvphxogf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VGgybtrkVEQWtMWn4KnopQ_J3n8TsP-";
 const PIN = "109";   // <- hier deinen PIN ändern
-const DEFAULTS = { grace_days: 3, soon_days: 7, mascot_name: "Kartonfigur", accent: "#d6402a" };
+const DEFAULTS = { grace_days: 3, soon_days: 7, mascot_name: "Kartonfigur", accent: "#d6402a", talk_level: 1, roam: true };
 // =====================
 const $ = id => document.getElementById(id);
 if (!window.supabase) { $("loginErr").textContent = "Supabase konnte nicht geladen werden (Internet/Adblocker?)."; throw new Error("supabase fehlt"); }
@@ -190,7 +209,7 @@ function mascot(m) {
   if (p) for (let i = 0; i < 12; i++) extra += `<rect class="cf" x="${10 + i * 15}" y="0" width="7" height="9" fill="${["#b3201f", "#e8d9b0", "#d9a066", "#4c7a34"][i % 4]}" style="animation-delay:${-i * .17}s;animation-duration:${1.6 + (i % 3) * .4}s"/>`;
   return `<svg viewBox="0 0 200 220" class="pap pap-${m}" role="img" aria-label="Maskottchen"><ellipse cx="100" cy="212" rx="44" ry="6" fill="rgba(0,0,0,.35)"/>
   <g class="body">
-  <path d="M90 172v34M110 172v34M82 207h16M102 207h16" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+  <g class="legL"><path d="M90 172v34M82 207h16" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></g><g class="legR"><path d="M110 172v34M102 207h16" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></g>
   <rect x="76" y="126" width="48" height="50" rx="6" fill="${INK}"/><rect x="92" y="126" width="16" height="50" fill="#e8d9b0" opacity=".85"/>
   <path d="${L}" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>${hand(Le)}
   <g class="armR"><path d="${R}" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>${hand(Re)}</g>
@@ -201,27 +220,51 @@ function mascot(m) {
 }
 function look() {
   document.querySelectorAll(".pupil").forEach(p => {
-    const r = p.parentNode.getBoundingClientRect(), dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2);
-    const d = Math.hypot(dx, dy) || 1, k = Math.min(6, d / 14);
-    p.style.transform = `translate(${dx / d * k}px,${dy / d * k}px)`;
+    const r = p.parentNode.getBoundingClientRect(), f = p.closest(".mascot").classList.contains("left") ? -1 : 1;
+    const dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(6, d / 14);
+    p.style.transform = `translate(${f * dx / d * k}px,${dy / d * k}px)`;
   });
 }
 addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; look(); });
 addEventListener("touchmove", e => { mx = e.touches[0].clientX; my = e.touches[0].clientY; look(); }, { passive: true });
 function setMascot(m) { mood = m; document.querySelectorAll(".mascot").forEach(e => e.innerHTML = mascot(m)); look(); }
 const QUIPS = {
-  happy: ["Läuft. Ich beobachte dich.", "Keine Panik. Noch nicht.", "Zettel kleben ist mein Hobby.", "Ich bin nur aus Pappe, aber ich glaub an dich.", "Psst. Hinter dir.", "Schon was erledigt?"],
+  happy: ["Läuft. Ich beobachte dich.", "Keine Panik. Noch nicht.", "Zettel kleben ist mein Hobby.", "Ich bin nur aus Pappe, aber ich glaub an dich.", "Psst. Hinter dir.", "Ich dreh hier meine Runden.", "Mir ist langweilig. Mach was!"],
   worried: ["Das ist ABGELAUFEN!", "Ich schwitze Pappe!", "Bitte. Mach. Was.", "Die Zettel starren mich an.", "Das riecht nach Frist."],
   party: ["ALLES WEG!", "Ich tanze, obwohl ich keine Knie hab!", "Konfetti aus Altpapier!", "Du bist ein Held aus Karton!"]
 };
+const sample = a => a[Math.random() * a.length | 0], short = x => x.length > 26 ? x.slice(0, 24) + "…" : x;
 let typer; function say(txt) {
   const el = $("msg"); if (!el) return; clearInterval(typer); el.textContent = ""; let i = 0;
   typer = setInterval(() => { el.textContent = txt.slice(0, ++i); if (i >= txt.length) clearInterval(typer); }, 28);
 }
-const quip = () => { const a = QUIPS[mood]; say(a[Math.random() * a.length | 0]); };
+function smart() {
+  const q = [...QUIPS[mood]], open = tasks.filter(t => !t.done), by = k => open.filter(t => bucket(t) === k), h = new Date().getHours();
+  const ex = by("expired"), ms = by("missed"), du = by("due"), so = by("soon");
+  if (ex.length) q.push(`"${short(sample(ex).title)}" ist abgelaufen!`);
+  if (ms.length) q.push(`Verpasst: "${short(sample(ms).title)}"`);
+  if (du.length) q.push(`Jetzt dran: "${short(sample(du).title)}"`);
+  if (so.length) q.push(`Bald: "${short(sample(so).title)}"`);
+  q.push(h < 10 ? "Guten Morgen. Kaffee aus Pappe?" : h > 21 ? "Spät. Pappe braucht Schlaf." : h < 14 ? "Mittagspause? Ich hab keinen Magen." : "Nachmittag. Zettel-Zeit.");
+  return q;
+}
+const quip = () => say(sample(smart()));
 function hop() { const s = document.querySelector("#app .pap"); if (s) { s.classList.remove("hop"); void s.getBoundingClientRect(); s.classList.add("hop"); } }
-document.addEventListener("click", e => { if (e.target.closest(".stage .mascot")) { hop(); quip(); } });
-setInterval(() => { if (!document.hidden && !$("app").classList.contains("hidden")) quip(); }, 14000);
+document.addEventListener("click", e => { if (e.target.closest(".arena .mascot")) { hop(); quip(); } });
+// Pappe lebt: läuft herum, winkt, hüpft, quatscht
+let px = 20;
+function life() {
+  clearTimeout(life.t); life.t = setTimeout(life, 2500 + Math.random() * 3000);
+  const el = document.querySelector("#app .mascot"); if (!el || document.hidden || $("app").classList.contains("hidden")) return;
+  const r = Math.random(), tl = +cfg.talk_level;
+  if (cfg.roam && !el.classList.contains("walking") && r < .5) {
+    const max = Math.max(0, el.parentNode.clientWidth - el.clientWidth), nx = Math.random() * max, dur = Math.max(.8, Math.abs(nx - px) / 60);
+    el.classList.toggle("left", nx < px); el.classList.add("walking"); el.style.setProperty("--dur", dur + "s"); el.style.left = nx + "px"; px = nx;
+    setTimeout(() => el.classList.remove("walking"), dur * 1000);
+  } else if (r < .62) hop();
+  else if (r < .72) { el.classList.add("waving"); setTimeout(() => el.classList.remove("waving"), 1900); }
+  if (tl > 0 && Math.random() < (tl === 2 ? .45 : .15)) quip();
+}
 
 function burst(x, y) {
   for (let i = 0; i < 20; i++) {
@@ -241,25 +284,30 @@ const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())
 const dayNum = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
 const today = () => iso(new Date());
 const plusDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
-function addMonth(s) { const [y, m, d] = s.split("-").map(Number); return iso(new Date(y, m, Math.min(d, new Date(y, m + 1, 0).getDate()))); }
+const addDays = (s, n) => { const [y, m, d] = s.split("-").map(Number); return iso(new Date(y, m - 1, d + n)); };
+const addMonths = (s, n) => { const [y, m, d] = s.split("-").map(Number); return iso(new Date(y, m - 1 + n, Math.min(d, new Date(y, m + n, 0).getDate()))); };
+const stepDate = (s, t) => { const n = t.every || 1; return t.repeat === "daily" ? addDays(s, n) : t.repeat === "weekly" ? addDays(s, 7 * n) : t.repeat === "monthly" ? addMonths(s, n) : addMonths(s, 12 * n); };
+function nextAfter(t) { let d = stepDate(t.due, t); while (dayNum(d) < dayNum(today())) d = stepDate(d, t); return d; }
 const fmt = s => new Date(s + "T00:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
 
 function bucket(t) {
   if (t.done) return "done";
-  const diff = dayNum(today()) - dayNum(t.due);
-  if (diff > cfg.grace_days) return "expired";
-  if (diff >= 0) return "due";
-  return -diff <= cfg.soon_days ? "soon" : "later";
+  const td = dayNum(today()), due = dayNum(t.due), st = t.start ? dayNum(t.start) : null;
+  if (st !== null && td < st) return st - td <= cfg.soon_days ? "soon" : "later";
+  if (td <= due) return (st !== null || td === due) ? "due" : (due - td <= cfg.soon_days ? "soon" : "later");
+  return td - due > cfg.grace_days ? "expired" : "missed";
 }
-const COLS = [["expired", "Abgelaufen"], ["due", "Fällig"], ["soon", "Bevorstehend"], ["later", "Später"]];
+const COLS = [["expired", "Abgelaufen"], ["missed", "Verpasst"], ["due", "Fällig"], ["soon", "Bevorstehend"], ["later", "Später"]];
+const UNIT = { daily: ["täglich", "Tage"], weekly: ["wöchentlich", "Wochen"], monthly: ["monatlich", "Monate"], yearly: ["jährlich", "Jahre"] };
+const repTxt = t => !t.repeat || t.repeat === "none" ? "" : " · ↻ " + ((t.every || 1) > 1 ? `alle ${t.every} ${UNIT[t.repeat][1]}` : UNIT[t.repeat][0]);
 
 // ---- Rendern ----
 function render() {
   document.documentElement.style.setProperty("--accent", cfg.accent);
-  const g = { expired: [], due: [], soon: [], later: [], done: [] };
+  const g = { expired: [], missed: [], due: [], soon: [], later: [], done: [] };
   tasks.forEach(t => g[bucket(t)].push(t));
-  Object.values(g).forEach(a => a.sort((x, y) => x.due.localeCompare(y.due)));
-  g.done.reverse();
+  Object.values(g).forEach(a => a.sort((x, y) => (+!!y.important) - (+!!x.important) || x.due.localeCompare(y.due)));
+  g.done.sort((x, y) => y.due.localeCompare(x.due));
   let idx = 0;
   const board = $("board"); board.textContent = "";
   for (const [key, label] of COLS) {
@@ -278,53 +326,80 @@ function render() {
   }
   tasks.forEach(t => seen.add(t.id));
   const open = tasks.length - g.done.length;
-  $("stats").innerHTML = [["red", "abgelaufen", g.expired.length], ["orange", "fällig", g.due.length], ["blue", "bald", g.soon.length], ["green", "erledigt", g.done.length]]
+  $("stats").innerHTML = [["red", "abgelaufen", g.expired.length], ["orange", "verpasst", g.missed.length], ["gold", "fällig", g.due.length], ["green", "erledigt", g.done.length]]
     .map(([c, l, v]) => `<div class="stat ${c}"><b>${v}</b><br>${l}</div>`).join("");
-  const nm = g.expired.length ? "worried" : (!open && tasks.length ? "party" : "happy");
-  const changed = nm !== mood || !document.querySelector("#app .pap");
-  if (changed) { setMascot(nm); quip(); }
+  const nm = g.expired.length || g.missed.length ? "worried" : (!open && tasks.length ? "party" : "happy");
+  if (nm !== mood || !document.querySelector("#app .pap")) { setMascot(nm); quip(); }
   $("sub").textContent = `${cfg.mascot_name} · ${open} offen`;
 }
 function noteEl(t, i) {
   const div = document.createElement("div"); div.className = "note" + (seen.has(t.id) ? "" : " pop"); div.style.setProperty("--i", i);
   const chk = document.createElement("button"); chk.className = "check" + (t.done ? " on" : ""); chk.textContent = t.done ? "✕" : "";
   chk.setAttribute("aria-label", "Erledigt umschalten"); chk.onclick = ev => toggle(t, ev);
-  const mid = document.createElement("div"); mid.className = "t";
-  const b = document.createElement("b"); b.textContent = t.title;
-  const d = document.createElement("div"); d.className = "d"; d.textContent = fmt(t.due) + (t.monthly ? " · jeden Monat" : "");
+  const mid = document.createElement("div"); mid.className = "t"; mid.title = "Antippen zum Ändern"; mid.onclick = () => edit(t);
+  const b = document.createElement("b"); b.textContent = (t.important ? "⭐ " : "") + t.title;
+  const d = document.createElement("div"); d.className = "d";
+  d.textContent = (t.start && t.start !== t.due ? `ab ${fmt(t.start)} · ` : "") + "bis " + fmt(t.due) + repTxt(t);
   mid.append(b, d);
+  if (t.note) { const n = document.createElement("div"); n.className = "d n2"; n.textContent = t.note; mid.append(n); }
   const del = document.createElement("button"); del.className = "ghost"; del.textContent = "✂"; del.setAttribute("aria-label", "Löschen");
   del.onclick = () => remove(t, div);
   div.append(chk, mid, del); return div;
 }
 
 // ---- Daten ----
+let editing = null;
 async function load() {
   const [t, s] = await Promise.all([sb.from("tasks").select("*"), sb.from("settings").select("*").maybeSingle()]);
   tasks = t.data || []; cfg = { ...DEFAULTS, ...(s.data || {}) };
   if (["Mochi", "Ember", "Pappi"].includes(cfg.mascot_name)) cfg.mascot_name = DEFAULTS.mascot_name;
   if (["#3fa66b", "#ff7a3d"].includes(cfg.accent)) cfg.accent = DEFAULTS.accent;
+  const td = dayNum(today());
+  for (const x of tasks.filter(x => x.repeat && x.repeat !== "none" && !x.done && !x.spawned && dayNum(x.due) < td)) await makeNext(x);
   render();
 }
+// legt die nächste Wiederholung an (auch automatisch, wenn eine Aufgabe verpasst wurde)
+async function makeNext(t) {
+  const d = nextAfter(t), gap = t.start ? dayNum(t.due) - dayNum(t.start) : 0;
+  t.spawned = true; await sb.from("tasks").update({ spawned: true }).eq("id", t.id);
+  if (tasks.some(x => x.title === t.title && x.due === d && x.repeat === t.repeat)) return;
+  const { data } = await sb.from("tasks").insert({ title: t.title, due: d, start: gap ? addDays(d, -gap) : null, repeat: t.repeat, every: t.every, important: t.important, note: t.note }).select().single();
+  if (data) tasks.push(data);
+}
+function repUI() {
+  const r = $("rep").value; $("everyRow").classList.toggle("hidden", r === "none"); $("wdRow").classList.toggle("hidden", r !== "weekly");
+  $("unit").textContent = r === "none" ? "" : UNIT[r][1];
+}
+function resetForm() {
+  editing = null; ["title", "start", "note"].forEach(i => $(i).value = ""); $("due").value = today(); $("rep").value = "none"; $("every").value = 1; $("imp").checked = false;
+  $("formH").textContent = "Neuer Zettel"; $("addBtn").textContent = "Aufkleben"; $("cancelEdit").classList.add("hidden"); repUI();
+}
+function edit(t) {
+  editing = t.id; $("title").value = t.title; $("due").value = t.due; $("start").value = t.start || ""; $("rep").value = t.repeat || "none";
+  $("every").value = t.every || 1; $("imp").checked = !!t.important; $("note").value = t.note || "";
+  $("formH").textContent = "Zettel ändern"; $("addBtn").textContent = "Speichern"; $("cancelEdit").classList.remove("hidden");
+  $("formCard").querySelector("details").open = !!(t.start || t.note || t.important || (t.repeat && t.repeat !== "none")); repUI();
+  $("title").focus(); scrollTo({ top: 0, behavior: "smooth" });
+}
 async function add() {
-  const title = $("title").value.trim(); if (!title) return $("title").focus();
-  const { data, error } = await sb.from("tasks").insert({ title, due: $("due").value || today(), monthly: $("monthly").checked }).select().single();
-  if (error) return alert(error.message);
-  tasks.push(data); $("title").value = ""; $("monthly").checked = false; $("title").focus(); render(); hop(); say("Aufgeklebt!");
+  const row = { title: $("title").value.trim(), due: $("due").value || today(), start: $("start").value || null, repeat: $("rep").value,
+    every: Math.max(1, +$("every").value || 1), important: $("imp").checked, note: $("note").value.trim() || null };
+  if (!row.title) return $("title").focus();
+  if (row.start && row.start > row.due) row.start = row.due;
+  if (editing) {
+    const { error } = await sb.from("tasks").update(row).eq("id", editing); if (error) return alert(error.message);
+    Object.assign(tasks.find(x => x.id === editing), row); resetForm(); render(); say("Geändert."); return;
+  }
+  const { data, error } = await sb.from("tasks").insert(row).select().single(); if (error) return alert(error.message);
+  tasks.push(data); resetForm(); $("title").focus(); render(); hop(); say("Aufgeklebt!");
 }
 async function toggle(t, ev) {
   const done = !t.done;
   const { error } = await sb.from("tasks").update({ done }).eq("id", t.id);
   if (error) return alert(error.message);
   t.done = done;
-  if (done) { burst(ev.clientX, ev.clientY); hop(); }
-  if (done && t.monthly) {
-    const next = addMonth(t.due);
-    if (!tasks.some(x => !x.done && x.monthly && x.title === t.title && x.due === next)) {
-      const { data } = await sb.from("tasks").insert({ title: t.title, due: next, monthly: true }).select().single(); if (data) tasks.push(data);
-    }
-  }
-  render(); if (done) say(["Zack, weg damit!", "Stark. Papp-stark.", "Einer weniger!"][Math.random() * 3 | 0]);
+  if (done) { burst(ev.clientX, ev.clientY); hop(); if (t.repeat && t.repeat !== "none" && !t.spawned) await makeNext(t); }
+  render(); if (done) say(sample(["Zack, weg damit!", "Stark. Papp-stark.", "Einer weniger!"]));
 }
 async function remove(t, el) {
   if (!confirm(`"${t.title}" löschen?`)) return;
@@ -335,7 +410,7 @@ async function remove(t, el) {
 }
 async function saveSettings() {
   const row = { mascot_name: $("sName").value.trim() || DEFAULTS.mascot_name, grace_days: Math.max(0, +$("sGrace").value || 0),
-    soon_days: Math.max(1, +$("sSoon").value || 1), accent: $("sAccent").value };
+    soon_days: Math.max(1, +$("sSoon").value || 1), accent: $("sAccent").value, talk_level: +$("sTalk").value, roam: $("sRoam").checked };
   const { error } = await sb.from("settings").upsert({ id: 1, ...row });
   if (error) return alert(error.message);
   cfg = { ...cfg, ...row }; $("settings").classList.add("hidden"); render();
@@ -351,7 +426,7 @@ function login() {
     setMascot("worried");
   }
 }
-async function start() { setMascot("happy"); $("login").classList.add("hidden"); $("app").classList.remove("hidden"); $("due").value = today(); mood = ""; await load(); }
+async function start() { setMascot("happy"); $("login").classList.add("hidden"); $("app").classList.remove("hidden"); $("due").value = today(); mood = ""; resetForm(); await load(); life(); }
 
 // WICHTIG: addEventListener, damit normales Tippen nie blockiert wird
 $("loginBtn").addEventListener("click", login);
@@ -360,11 +435,14 @@ $("pw").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
 $("showPw").addEventListener("change", e => { $("pw").type = e.target.checked ? "text" : "password"; });
 $("addBtn").addEventListener("click", add);
 $("title").addEventListener("keydown", e => { if (e.key === "Enter") add(); });
+$("rep").addEventListener("change", repUI);
+$("cancelEdit").addEventListener("click", resetForm);
+$("wd").addEventListener("change", () => { const d = new Date(); d.setDate(d.getDate() + ((+$("wd").value - d.getDay() + 7) % 7)); $("due").value = iso(d); });
 document.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => { $("due").value = plusDays(+b.dataset.add); }));
 $("saveSet").addEventListener("click", saveSettings);
 $("logout").addEventListener("click", () => location.reload());
 $("cogBtn").addEventListener("click", () => {
-  $("sName").value = cfg.mascot_name; $("sGrace").value = cfg.grace_days; $("sSoon").value = cfg.soon_days; $("sAccent").value = cfg.accent;
+  $("sName").value = cfg.mascot_name; $("sGrace").value = cfg.grace_days; $("sSoon").value = cfg.soon_days; $("sAccent").value = cfg.accent; $("sTalk").value = cfg.talk_level; $("sRoam").checked = cfg.roam;
   $("settings").classList.toggle("hidden");
 });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("app").classList.contains("hidden")) load(); });
