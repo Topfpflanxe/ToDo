@@ -1,9 +1,9 @@
 {
-  "name": "Mochi Aufgaben",
+  "name": "Ember Aufgaben",
   "short_name": "Aufgaben",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#eef3e8",
-  "theme_color": "#3fa66b",
+  "background_color": "#14122b",
+  "theme_color": "#ff7a3d",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

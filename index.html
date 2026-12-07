@@ -3,114 +3,173 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3fa66b">
+<meta name="theme-color" content="#14122b">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <title>Aufgaben</title>
 <style>
-:root{--bg:#eef3e8;--card:#fff;--ink:#1f2a24;--mute:#6b7a70;--line:#dbe4d3;--accent:#3fa66b;
---red:#d9534f;--orange:#e8944a;--blue:#4a8fd9}
-@media(prefers-color-scheme:dark){:root{--bg:#16201a;--card:#1f2c24;--ink:#eaf2e8;--mute:#92a398;--line:#2d3d33}}
+:root{--bg:#14122b;--panel:#1e1b3d;--card:#292552;--ink:#f3efff;--mute:#9d98c8;--line:#3a3570;
+--accent:#ff7a3d;--red:#ff5470;--orange:#ffb23e;--blue:#5ab0ff;--green:#37d6b5}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,"Nunito",system-ui,sans-serif;
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.4 ui-rounded,"Trebuchet MS",system-ui,sans-serif;min-height:100vh;
+background:radial-gradient(900px 500px at 85% -10%,rgba(255,122,61,.14),transparent 60%),var(--bg);
 padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:560px;margin:0 auto;padding:16px}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:var(--accent);color:#fff;font-weight:700}
-button.ghost{background:transparent;color:var(--mute);padding:6px 10px}
-input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:var(--accent);color:#1b1020;font-weight:800}
+button:hover{filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--mute);padding:6px 10px;font-weight:600}
+button.chip{background:var(--card);color:var(--ink);padding:5px 10px;font-size:13px;font-weight:700;border:1px solid var(--line)}
+input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);color-scheme:dark}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+input[type=color]{padding:2px;height:42px}
 input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .hidden{display:none!important}
-.head{display:flex;align-items:center;gap:12px;margin:8px 0 16px}
-.head svg{width:84px;height:84px;flex:none}
-.bubble{background:var(--card);border-radius:18px;padding:10px 14px;flex:1;position:relative}
-.bubble b{display:block}
-.bubble small{color:var(--mute)}
-.add{background:var(--card);border-radius:18px;padding:12px;display:grid;gap:8px;margin-bottom:20px}
-.row2{display:flex;gap:8px;align-items:center}
+
+/* Login */
+#login{min-height:92vh;display:grid;place-content:center;gap:14px;text-align:center;width:min(340px,90vw);margin:auto}
+#login .mascot svg{width:170px;height:170px}
+#login h1{margin:0;font-size:28px}
+.err{color:var(--red);min-height:1.2em}
+
+/* Layout */
+.shell{max-width:1500px;margin:0 auto;padding:16px;display:grid;gap:16px}
+@media(min-width:900px){.shell{grid-template-columns:340px 1fr;padding:24px;gap:24px;align-items:start}
+  aside{position:sticky;top:24px}}
+aside{display:grid;gap:14px}
+.hero{background:var(--panel);border-radius:22px;padding:14px;text-align:center}
+.hero .mascot svg{width:190px;height:190px;max-width:55vw}
+.hero b{display:block;font-size:19px}
+.hero small{color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.stat{background:var(--card);border-radius:12px;padding:6px 2px;font-size:12px;color:var(--mute)}
+.stat b{font-size:20px;color:var(--ink)}
+.stat.red b{color:var(--red)}.stat.orange b{color:var(--orange)}.stat.blue b{color:var(--blue)}.stat.green b{color:var(--green)}
+.panel{background:var(--panel);border-radius:22px;padding:14px;display:grid;gap:10px}
+.panel h3{margin:0;font-size:16px}
+.panel label{display:grid;gap:4px;color:var(--mute);font-size:14px}
+.row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row2 label{display:flex;gap:6px;align-items:center;color:var(--mute);white-space:nowrap}
-.row2 input[type=checkbox]{width:auto}
-h2{font-size:17px;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
-h2 .n{background:var(--line);border-radius:99px;padding:0 9px;font-size:13px;color:var(--mute)}
-.task{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;border-left:6px solid var(--line)}
-.task.expired{border-color:var(--red)}.task.due{border-color:var(--orange)}.task.soon{border-color:var(--blue)}.task.later{border-color:var(--accent)}
+
+/* Board */
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.col{background:var(--panel);border-radius:22px;padding:12px;border-top:5px solid var(--line);min-height:120px}
+.col.expired{border-color:var(--red)}.col.due{border-color:var(--orange)}.col.soon{border-color:var(--blue)}.col.later{border-color:var(--green)}
+.col h2{font-size:16px;margin:2px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+.col h2 .n{background:var(--card);border-radius:99px;padding:0 10px;font-size:13px;color:var(--mute)}
+.task{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
 .task .t{flex:1;min-width:0;overflow-wrap:anywhere}
 .task .d{color:var(--mute);font-size:13px}
-.task.done .t b{text-decoration:line-through;color:var(--mute)}
-.check{width:26px;height:26px;flex:none;border-radius:9px;border:2.5px solid var(--accent);background:transparent;padding:0;color:#fff;font-size:16px;line-height:1}
-.task.done .check{background:var(--accent)}
-.empty{color:var(--mute);padding:4px 2px}
-.panel{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:10px;margin-bottom:16px}
-.panel label{display:grid;gap:4px;color:var(--mute);font-size:14px}
-#login{min-height:90vh;display:grid;place-content:center;gap:12px;text-align:center}
-#login svg{width:120px;height:120px;margin:auto}
-.err{color:var(--red);min-height:1.2em}
+.expired .task .d{color:var(--red)}.due .task .d{color:var(--orange)}
+.check{width:26px;height:26px;flex:none;border-radius:9px;border:2.5px solid var(--accent);background:transparent;padding:0;color:#1b1020;font-size:16px;line-height:1}
+.done-list .check{background:var(--accent)}
+.done-list .task .t b{text-decoration:line-through;color:var(--mute)}
+.empty{color:var(--mute);padding:6px 4px;font-size:14px}
+.done-wrap{margin-top:16px}
+.done-wrap .col{border-color:var(--accent)}
+.done-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 12px}
+@media(prefers-reduced-motion:no-preference){.mascot svg{animation:bob 3.2s ease-in-out infinite}}
+@keyframes bob{50%{transform:translateY(-5px)}}
 </style>
 </head>
 <body>
-<main>
 
 <section id="login" class="hidden">
   <div class="mascot"></div>
-  <h1 style="margin:0">Hallo!</h1>
+  <h1>Willkommen zurück</h1>
   <input id="pw" type="password" placeholder="Passwort" autocomplete="current-password">
   <button id="loginBtn">Einloggen</button>
   <div class="err" id="loginErr"></div>
 </section>
 
-<section id="app" class="hidden">
-  <div class="head">
-    <div class="mascot"></div>
-    <div class="bubble"><b id="msg"></b><small id="sub"></small></div>
-    <button class="ghost" id="cogBtn" aria-label="Einstellungen">⚙️</button>
-  </div>
-
-  <div class="panel hidden" id="settings">
-    <label>Name des Maskottchens<input id="sName"></label>
-    <label>Tage, bis "Abgelaufen" erscheint<input id="sGrace" type="number" min="0" max="365"></label>
-    <label>"Bevorstehend" zeigen ab (Tage vorher)<input id="sSoon" type="number" min="1" max="365"></label>
-    <label>Farbe<input id="sAccent" type="color"></label>
-    <div class="row2"><button id="saveSet">Speichern</button><button class="ghost" id="logout">Ausloggen</button></div>
-  </div>
-
-  <div class="add">
-    <input id="title" placeholder="Neue Aufgabe">
-    <div class="row2">
-      <input id="due" type="date">
-      <label><input id="monthly" type="checkbox"> monatlich</label>
+<div id="app" class="shell hidden">
+  <aside>
+    <div class="hero">
+      <div class="mascot"></div>
+      <b id="msg"></b>
+      <small id="sub"></small>
+      <div class="stats" id="stats"></div>
     </div>
-    <button id="addBtn">Hinzufügen</button>
-  </div>
 
-  <div id="lists"></div>
-</section>
+    <div class="panel">
+      <h3>Neue Aufgabe</h3>
+      <input id="title" placeholder="Was ist zu tun?" autocomplete="off">
+      <input id="due" type="date">
+      <div class="row2">
+        <button class="chip" data-add="0">Heute</button>
+        <button class="chip" data-add="1">Morgen</button>
+        <button class="chip" data-add="7">+1 Woche</button>
+        <button class="chip" data-add="30">+1 Monat</button>
+      </div>
+      <div class="row2">
+        <label><input id="monthly" type="checkbox"> jeden Monat wiederholen</label>
+      </div>
+      <button id="addBtn">Hinzufügen</button>
+    </div>
 
-</main>
+    <button class="ghost" id="cogBtn">⚙️ Einstellungen</button>
+    <div class="panel hidden" id="settings">
+      <label>Name des Maskottchens<input id="sName"></label>
+      <label>Tage, bis "Abgelaufen" erscheint<input id="sGrace" type="number" min="0" max="365"></label>
+      <label>"Bevorstehend" zeigen ab (Tage vorher)<input id="sSoon" type="number" min="1" max="365"></label>
+      <label>Akzentfarbe<input id="sAccent" type="color"></label>
+      <div class="row2"><button id="saveSet">Speichern</button><button class="ghost" id="logout">Ausloggen</button></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="board" id="board"></div>
+    <div class="done-wrap" id="doneWrap"></div>
+  </main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-// ====== HIER EINTRAGEN ======
+// ====== Zugang ======
 const SUPABASE_URL = "https://cafcrjlpxunxkvphxogf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VGgybtrkVEQWtMWn4KnopQ_J3n8TsP-";
-const EMAIL = "keyofmister1@gmail.com";          // der Nutzer, den du in Supabase angelegt hast
+const EMAIL = "keyofmister1@gmail.com";
 // Voreinstellungen (gelten, bis du in der App etwas änderst)
-const DEFAULTS = { grace_days: 3, soon_days: 7, mascot_name: "Mochi", accent: "#3fa66b" };
-// =============================
+const DEFAULTS = { grace_days: 3, soon_days: 7, mascot_name: "Ember", accent: "#ff7a3d" };
+// =====================
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 let tasks = [], cfg = { ...DEFAULTS };
 
-// ---- Maskottchen ----
+// ---- Maskottchen: Ember, der kleine Drache ----
 function mascot(mood) {
-  const mouth = { happy: "M42 62q8 8 16 0", worried: "M42 66q8 -7 16 0", party: "M40 60q10 14 20 0z" }[mood];
-  const extra = mood === "party" ? '<path d="M24 28l6 8M78 24l-5 9M50 14v9" stroke="var(--orange)" stroke-width="4" stroke-linecap="round"/>' : "";
-  const brows = mood === "worried" ? '<path d="M33 41l9 3M67 41l-9 3" stroke="#1f2a24" stroke-width="3" stroke-linecap="round"/>' : "";
-  return `<svg viewBox="0 0 100 100" role="img" aria-label="Maskottchen"><ellipse cx="50" cy="90" rx="24" ry="5" fill="rgba(0,0,0,.08)"/>
-  <path d="M50 20c19 0 30 15 30 32 0 15-13 26-30 26S20 67 20 52c0-17 11-32 30-32z" fill="#fff" stroke="var(--accent)" stroke-width="4"/>
-  <circle cx="40" cy="52" r="4.5" fill="#1f2a24"/><circle cx="60" cy="52" r="4.5" fill="#1f2a24"/>
-  <circle cx="31" cy="60" r="4" fill="var(--accent)" opacity=".35"/><circle cx="69" cy="60" r="4" fill="var(--accent)" opacity=".35"/>
-  <path d="${mouth}" stroke="#1f2a24" stroke-width="3.5" fill="${mood === "party" ? "#1f2a24" : "none"}" stroke-linecap="round"/>${brows}${extra}</svg>`;
+  const eyes = {
+    happy: `<ellipse cx="78" cy="98" rx="13" ry="15" fill="#fff"/><ellipse cx="122" cy="98" rx="13" ry="15" fill="#fff"/>
+      <circle cx="80" cy="100" r="8" fill="#1b1020"/><circle cx="124" cy="100" r="8" fill="#1b1020"/>
+      <circle cx="83" cy="96" r="3" fill="#fff"/><circle cx="127" cy="96" r="3" fill="#fff"/>`,
+    worried: `<ellipse cx="78" cy="100" rx="13" ry="15" fill="#fff"/><ellipse cx="122" cy="100" rx="13" ry="15" fill="#fff"/>
+      <circle cx="78" cy="104" r="7" fill="#1b1020"/><circle cx="122" cy="104" r="7" fill="#1b1020"/>
+      <circle cx="80" cy="101" r="2.5" fill="#fff"/><circle cx="124" cy="101" r="2.5" fill="#fff"/>
+      <path d="M62 82l24 7M138 82l-24 7" stroke="#1b1020" stroke-width="5" stroke-linecap="round"/>`,
+    party: `<path d="M66 100q12-16 24 0M110 100q12-16 24 0" stroke="#1b1020" stroke-width="6" fill="none" stroke-linecap="round"/>`
+  }[mood];
+  const mouth = {
+    happy: `<path d="M86 126q14 14 28 0" stroke="#1b1020" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    worried: `<path d="M88 134q12-10 24 0" stroke="#1b1020" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M150 74q7 12 0 18q-7-6 0-18z" fill="#5ab0ff"/>`,
+    party: `<path d="M84 122q16 26 32 0z" fill="#1b1020"/><path d="M92 134q8 8 16 0q-8-4-16 0z" fill="#ff5470"/>
+      <path d="M116 126q22-6 34-26q8 20-6 36q-14 8-28-10z" fill="#ffb23e"/><path d="M122 126q14-4 22-16q2 12-6 22z" fill="#ff5470"/>
+      <path d="M40 40l6 10M160 36l-6 11M100 22v12M30 80l10 3M170 76l-10 4" stroke="#37d6b5" stroke-width="5" stroke-linecap="round"/>
+      <path d="M78 52l22-38l22 38z" fill="#ff7a3d"/><circle cx="100" cy="14" r="6" fill="#ffb23e"/>`
+  }[mood];
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Maskottchen ${mood}">
+  <ellipse cx="100" cy="188" rx="52" ry="8" fill="rgba(0,0,0,.28)"/>
+  <path d="M150 150q40 4 36-30q-6 14-26 14z" fill="#1fa58f"/><path d="M178 112l14-6l-4 16z" fill="#ffb23e"/>
+  <path d="M52 108q-34-10-38-50q26 8 46 26z" fill="#7a4fd6"/><path d="M148 108q34-10 38-50q-26 8-46 26z" fill="#7a4fd6"/>
+  <ellipse cx="100" cy="116" rx="62" ry="64" fill="#37d6b5"/>
+  <ellipse cx="100" cy="146" rx="36" ry="36" fill="#ffe9c7"/>
+  <path d="M74 138h52M70 150h60M76 162h48" stroke="#ffd29a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M62 62l-10-30l30 18z" fill="#ffb23e"/><path d="M138 62l10-30l-30 18z" fill="#ffb23e"/>
+  <path d="M88 54l12-16l12 16z" fill="#1fa58f"/>
+  <ellipse cx="64" cy="118" rx="9" ry="6" fill="#ff7a9c" opacity=".55"/><ellipse cx="136" cy="118" rx="9" ry="6" fill="#ff7a9c" opacity=".55"/>
+  <ellipse cx="78" cy="184" rx="17" ry="8" fill="#1fa58f"/><ellipse cx="122" cy="184" rx="17" ry="8" fill="#1fa58f"/>
+  ${eyes}${mouth}</svg>`;
 }
 function setMascot(mood) { document.querySelectorAll(".mascot").forEach(e => e.innerHTML = mascot(mood)); }
 
@@ -119,6 +178,7 @@ const pad = n => String(n).padStart(2, "0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const dayNum = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
 const today = () => iso(new Date());
+function plusDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); }
 function addMonth(s) {
   const [y, m, d] = s.split("-").map(Number);
   const last = new Date(y, m + 1, 0).getDate();
@@ -131,44 +191,55 @@ function bucket(t) {
   if (t.done) return "done";
   const diff = dayNum(today()) - dayNum(t.due); // >0 = überfällig
   if (diff > cfg.grace_days) return "expired";
-  if (diff > 0) return "due";
-  if (diff === 0) return "due";
+  if (diff >= 0) return "due";
   return -diff <= cfg.soon_days ? "soon" : "later";
 }
-const SECTIONS = [
-  ["expired", "Abgelaufen"], ["due", "Fällig"], ["soon", "Bevorstehend"], ["later", "Später"], ["done", "Erledigt"]
-];
+const COLS = [["expired", "Abgelaufen"], ["due", "Fällig"], ["soon", "Bevorstehend"], ["later", "Später"]];
 
 // ---- Rendern ----
 function render() {
   document.documentElement.style.setProperty("--accent", cfg.accent);
-  const groups = { expired: [], due: [], soon: [], later: [], done: [] };
-  tasks.forEach(t => groups[bucket(t)].push(t));
-  Object.values(groups).forEach(g => g.sort((a, b) => a.due.localeCompare(b.due)));
-  groups.done.reverse();
+  const g = { expired: [], due: [], soon: [], later: [], done: [] };
+  tasks.forEach(t => g[bucket(t)].push(t));
+  Object.values(g).forEach(a => a.sort((x, y) => x.due.localeCompare(y.due)));
+  g.done.reverse();
 
-  const box = $("lists"); box.textContent = "";
-  for (const [key, label] of SECTIONS) {
-    const g = groups[key];
-    if (!g.length && key !== "due") continue;
+  const board = $("board"); board.textContent = "";
+  for (const [key, label] of COLS) {
+    const col = document.createElement("section"); col.className = "col " + key;
     const h = document.createElement("h2");
-    h.innerHTML = `${label} <span class="n">${g.length}</span>`;
-    box.append(h);
-    if (!g.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "Nichts fällig."; box.append(e); }
-    g.slice(0, key === "done" ? 10 : 999).forEach(t => box.append(taskEl(t, key)));
+    const hl = document.createElement("span"); hl.textContent = label;
+    const n = document.createElement("span"); n.className = "n"; n.textContent = g[key].length;
+    h.append(hl, n); col.append(h);
+    if (!g[key].length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "Nichts hier."; col.append(e); }
+    g[key].forEach(t => col.append(taskEl(t)));
+    board.append(col);
   }
 
-  const open = tasks.filter(t => !t.done).length;
-  const mood = groups.expired.length ? "worried" : (!open && tasks.length ? "party" : "happy");
+  const dw = $("doneWrap"); dw.textContent = "";
+  if (g.done.length) {
+    const col = document.createElement("section"); col.className = "col";
+    const h = document.createElement("h2");
+    h.innerHTML = `<span>Erledigt</span><span class="n">${g.done.length}</span>`;
+    const list = document.createElement("div"); list.className = "done-list";
+    g.done.slice(0, 12).forEach(t => list.append(taskEl(t)));
+    col.append(h, list); dw.append(col);
+  }
+
+  const open = tasks.length - g.done.length;
+  $("stats").innerHTML = [["red", "abgelaufen", g.expired.length], ["orange", "fällig", g.due.length],
+    ["blue", "bald", g.soon.length], ["green", "erledigt", g.done.length]]
+    .map(([c, l, v]) => `<div class="stat ${c}"><b>${v}</b><br>${l}</div>`).join("");
+
+  const mood = g.expired.length ? "worried" : (!open && tasks.length ? "party" : "happy");
   setMascot(mood);
-  $("msg").textContent = groups.expired.length ? `${groups.expired.length} abgelaufen!`
-    : groups.due.length ? `${groups.due.length} heute oder gerade fällig`
+  $("msg").textContent = g.expired.length ? `${g.expired.length} abgelaufen – ran da!`
+    : g.due.length ? `${g.due.length} jetzt fällig`
     : open ? "Alles im Plan." : tasks.length ? "Alles erledigt!" : "Noch keine Aufgaben.";
   $("sub").textContent = `${cfg.mascot_name} · ${open} offen`;
 }
-function taskEl(t, key) {
-  const div = document.createElement("div");
-  div.className = "task " + key + (t.done ? " done" : "");
+function taskEl(t) {
+  const div = document.createElement("div"); div.className = "task";
   const chk = document.createElement("button");
   chk.className = "check"; chk.textContent = t.done ? "✓" : ""; chk.setAttribute("aria-label", "Erledigt umschalten");
   chk.onclick = () => toggle(t);
@@ -186,12 +257,12 @@ function taskEl(t, key) {
 
 // ---- Daten ----
 async function load() {
-  const [t, s] = await Promise.all([
-    sb.from("tasks").select("*"),
-    sb.from("settings").select("*").maybeSingle()
-  ]);
+  const [t, s] = await Promise.all([sb.from("tasks").select("*"), sb.from("settings").select("*").maybeSingle()]);
   tasks = t.data || [];
   cfg = { ...DEFAULTS, ...(s.data || {}) };
+  // alte Standardwerte (Mochi/Grün) durch das neue Design ersetzen, solange nichts selbst eingestellt wurde
+  if (cfg.mascot_name === "Mochi") cfg.mascot_name = DEFAULTS.mascot_name;
+  if (cfg.accent === "#3fa66b") cfg.accent = DEFAULTS.accent;
   render();
 }
 async function add() {
@@ -200,15 +271,14 @@ async function add() {
   const due = $("due").value || today();
   const { data, error } = await sb.from("tasks").insert({ title, due, monthly: $("monthly").checked }).select().single();
   if (error) return alert(error.message);
-  tasks.push(data); $("title").value = ""; $("monthly").checked = false; render();
+  tasks.push(data); $("title").value = ""; $("monthly").checked = false; $("title").focus(); render();
 }
 async function toggle(t) {
   const done = !t.done;
   const { error } = await sb.from("tasks").update({ done }).eq("id", t.id);
   if (error) return alert(error.message);
   t.done = done;
-  // Monatliche Aufgabe: beim Abhaken die nächste anlegen
-  if (done && t.monthly) {
+  if (done && t.monthly) { // nächste Monats-Aufgabe anlegen
     const next = addMonth(t.due);
     if (!tasks.some(x => !x.done && x.monthly && x.title === t.title && x.due === next)) {
       const { data } = await sb.from("tasks").insert({ title: t.title, due: next, monthly: true }).select().single();
@@ -250,6 +320,7 @@ $("loginBtn").onclick = login;
 $("pw").onkeydown = e => e.key === "Enter" && login();
 $("addBtn").onclick = add;
 $("title").onkeydown = e => e.key === "Enter" && add();
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => $("due").value = plusDays(+b.dataset.add));
 $("saveSet").onclick = saveSettings;
 $("logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
 $("cogBtn").onclick = () => {
@@ -257,6 +328,8 @@ $("cogBtn").onclick = () => {
   $("sSoon").value = cfg.soon_days; $("sAccent").value = cfg.accent;
   $("settings").classList.toggle("hidden");
 };
+// auf dem PC: Daten neu laden, wenn man zum Tab zurückkehrt (Sync mit dem Handy)
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("app").classList.contains("hidden")) load(); });
 
 (async () => {
   setMascot("happy");
