@@ -1,9 +1,9 @@
 {
-  "name": "Ember Aufgaben",
+  "name": "Aufgaben",
   "short_name": "Aufgaben",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#14122b",
-  "theme_color": "#ff7a3d",
+  "background_color": "#1b0f0c",
+  "theme_color": "#d6402a",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

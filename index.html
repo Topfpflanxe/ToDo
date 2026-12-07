@@ -3,124 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14122b">
+<meta name="theme-color" content="#1b0f0c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <title>Aufgaben</title>
 <style>
-:root{--bg:#14122b;--panel:#1e1b3d;--card:#292552;--ink:#f3efff;--mute:#9d98c8;--line:#3a3570;
---accent:#ff7a3d;--red:#ff5470;--orange:#ffb23e;--blue:#5ab0ff;--green:#37d6b5}
+:root{--bg:#1b0f0c;--card:#c8924f;--card2:#b8823f;--paper:#f1e4c4;--ink:#2a1a12;--mute:#7a5d45;--accent:#d6402a;
+--red:#b3201f;--orange:#d9731f;--blue:#2f6f9a;--green:#4c7a34;--hand:"Marker Felt","Chalkboard SE","Segoe Print","Bradley Hand","Comic Sans MS",cursive}
 *{box-sizing:border-box}
 html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:16px/1.4 ui-rounded,"Trebuchet MS",system-ui,sans-serif;min-height:100vh;
-background:radial-gradient(900px 500px at 85% -10%,rgba(255,122,61,.14),transparent 60%),var(--bg);
-padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{margin:0;color:var(--ink);font:16px/1.4 "Trebuchet MS",system-ui,sans-serif;min-height:100vh;
+background:radial-gradient(ellipse at 50% 30%,transparent 30%,rgba(0,0,0,.65)),
+repeating-linear-gradient(90deg,#1b0f0c 0 70px,#2b100e 70px 105px,#1b0f0c 105px 190px,#3d1311 190px 215px);
+background-size:100% 100%,430px 100%;animation:sway 40s linear infinite;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+@keyframes sway{to{background-position:0 0,430px 0}}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:var(--accent);color:#1b1020;font-weight:800}
-button:hover{filter:brightness(1.08)}
-button.ghost{background:transparent;color:var(--mute);padding:6px 10px;font-weight:600}
-button.chip{background:var(--card);color:var(--ink);padding:5px 10px;font-size:13px;font-weight:700;border:1px solid var(--line)}
-input{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);color-scheme:dark}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
-input[type=color]{padding:2px;height:42px}
-input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:#fff6e0;font-family:var(--hand);font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .12s}
+button:hover{transform:translateY(-2px) rotate(-1deg)}button:active{transform:translateY(2px);box-shadow:none}
+button.ghost{background:transparent;color:#e8d9b0;box-shadow:none;padding:6px 10px}
+button.chip{background:var(--paper);color:var(--ink);padding:4px 10px;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+input{width:100%;padding:10px 12px;border-radius:8px;border:3px solid var(--ink);background:var(--paper);color:var(--ink)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}input[type=color]{padding:2px;height:42px}
+input:focus-visible,button:focus-visible{outline:3px dashed var(--paper);outline-offset:2px}
 .hidden{display:none!important}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.dust{position:absolute;bottom:-10px;border-radius:50%;background:#e8d9b0;opacity:.25;animation:float linear infinite}
+@keyframes float{to{transform:translateY(-110vh) translateX(30px)}}
+.bit{position:fixed;width:8px;height:10px;pointer-events:none;z-index:99}
+.shell,#login{position:relative}
+
+/* Karton-Karten */
+.card{background:var(--card);border:3px solid var(--ink);border-radius:6px;padding:14px;color:var(--ink);position:relative;
+box-shadow:5px 6px 0 rgba(0,0,0,.45);
+background-image:repeating-linear-gradient(0deg,transparent 0 6px,rgba(80,40,10,.08) 6px 7px)}
+.card::before{content:"";position:absolute;top:-12px;left:50%;width:76px;height:22px;margin-left:-38px;background:rgba(239,227,192,.88);transform:rotate(-3deg);border:1px solid rgba(0,0,0,.2);transition:transform .3s}
+.card:hover::before{transform:rotate(3deg) scale(1.08)}
+h2,h3{font-family:var(--hand);margin:0}
 
 /* Login */
-#login{min-height:92vh;display:grid;place-content:center;gap:14px;text-align:center;width:min(340px,90vw);margin:auto}
-#login .mascot svg{width:170px;height:170px}
-#login h1{margin:0;font-size:28px}
-.err{color:var(--red);min-height:1.2em}
+#login{min-height:94vh;display:grid;place-content:center;gap:14px;text-align:center;width:min(360px,92vw);margin:auto}
+#login .mascot svg{width:210px;height:230px}
+#login h1{margin:0;font:34px var(--hand);color:var(--paper);text-shadow:3px 3px 0 #000}
+.err{color:#ff8a7a;min-height:1.2em;font-weight:700}
 
-/* Layout */
-.shell{max-width:1500px;margin:0 auto;padding:16px;display:grid;gap:16px}
-@media(min-width:900px){.shell{grid-template-columns:340px 1fr;padding:24px;gap:24px;align-items:start}
-  aside{position:sticky;top:24px}}
-aside{display:grid;gap:14px}
-.hero{background:var(--panel);border-radius:22px;padding:14px;text-align:center}
-.hero .mascot svg{width:190px;height:190px;max-width:55vw}
-.hero b{display:block;font-size:19px}
-.hero small{color:var(--mute)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
-.stat{background:var(--card);border-radius:12px;padding:6px 2px;font-size:12px;color:var(--mute)}
-.stat b{font-size:20px;color:var(--ink)}
+.shell{max-width:1500px;margin:0 auto;padding:22px 16px;display:grid;gap:26px}
+@media(min-width:900px){.shell{grid-template-columns:350px 1fr;padding:30px;gap:34px;align-items:start}aside{position:sticky;top:26px}}
+aside{display:grid;gap:26px}
+.stage{position:relative;border:3px solid var(--ink);border-radius:6px;overflow:hidden;text-align:center;padding:28px 10px 0;
+background:repeating-linear-gradient(90deg,#240d0b 0 38px,#4a1512 38px 52px),#240d0b;box-shadow:5px 6px 0 rgba(0,0,0,.45)}
+.stage .floor{height:26px;margin:-6px -10px 0;background:var(--card2);border-top:4px solid var(--ink);
+background-image:repeating-linear-gradient(90deg,transparent 0 40px,rgba(80,40,10,.25) 40px 42px)}
+.stage .mascot svg{width:200px;height:220px;max-width:60vw;cursor:pointer;display:block;margin:6px auto 0}
+.bubble{position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;margin:0 8px;min-height:3.2em;font-family:var(--hand);font-size:17px;animation:pop .35s}
+.bubble::after{content:"";position:absolute;bottom:-12px;left:50%;margin-left:-9px;width:16px;height:16px;background:var(--paper);border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
+.status{margin-top:16px;font-weight:700;color:var(--ink)}
+.status small{display:block;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.stat{background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:4px 2px;font-size:12px;color:var(--mute);text-align:center;transition:transform .2s}
+.stat:hover{transform:rotate(-4deg) scale(1.1)}
+.stat b{font:22px var(--hand);color:var(--ink)}
 .stat.red b{color:var(--red)}.stat.orange b{color:var(--orange)}.stat.blue b{color:var(--blue)}.stat.green b{color:var(--green)}
-.panel{background:var(--panel);border-radius:22px;padding:14px;display:grid;gap:10px}
-.panel h3{margin:0;font-size:16px}
-.panel label{display:grid;gap:4px;color:var(--mute);font-size:14px}
+.panel{display:grid;gap:10px}.panel label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.panel h3{font-size:22px}
 .row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row2 label{display:flex;gap:6px;align-items:center;color:var(--mute);white-space:nowrap}
+.row2 label{display:flex;gap:6px;align-items:center}
 
-/* Board */
-.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.col{background:var(--panel);border-radius:22px;padding:12px;border-top:5px solid var(--line);min-height:120px}
-.col.expired{border-color:var(--red)}.col.due{border-color:var(--orange)}.col.soon{border-color:var(--blue)}.col.later{border-color:var(--green)}
-.col h2{font-size:16px;margin:2px 4px 10px;display:flex;justify-content:space-between;align-items:center}
-.col h2 .n{background:var(--card);border-radius:99px;padding:0 10px;font-size:13px;color:var(--mute)}
-.task{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
-.task .t{flex:1;min-width:0;overflow-wrap:anywhere}
-.task .d{color:var(--mute);font-size:13px}
-.expired .task .d{color:var(--red)}.due .task .d{color:var(--orange)}
-.check{width:26px;height:26px;flex:none;border-radius:9px;border:2.5px solid var(--accent);background:transparent;padding:0;color:#1b1020;font-size:16px;line-height:1}
-.done-list .check{background:var(--accent)}
-.done-list .task .t b{text-decoration:line-through;color:var(--mute)}
-.empty{color:var(--mute);padding:6px 4px;font-size:14px}
-.done-wrap{margin-top:16px}
-.done-wrap .col{border-color:var(--accent)}
-.done-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 12px}
-@media(prefers-reduced-motion:no-preference){.mascot svg{animation:bob 3.2s ease-in-out infinite}}
-@keyframes bob{50%{transform:translateY(-5px)}}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:30px 24px}
+.col{padding-top:20px;min-height:130px}
+.col:nth-child(odd){transform:rotate(-.5deg)}.col:nth-child(even){transform:rotate(.6deg)}
+.col h2{font-size:23px;margin:0 2px 12px;display:flex;justify-content:space-between;align-items:center}
+.col h2 .n{background:var(--paper);border:3px solid currentColor;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:17px;transform:rotate(8deg)}
+.expired h2{color:var(--red)}.due h2{color:var(--orange)}.soon h2{color:var(--blue)}.later h2{color:var(--green)}
+.note{background:var(--paper);border:2px solid var(--ink);border-radius:3px;padding:9px 11px;margin-bottom:11px;display:flex;align-items:center;gap:10px;
+box-shadow:3px 3px 0 rgba(0,0,0,.35);transition:transform .2s;clip-path:polygon(0 2%,3% 0,12% 2%,24% 0,40% 2%,58% 0,75% 2%,90% 0,100% 2%,100% 100%,0 100%)}
+.note:nth-child(3n){transform:rotate(.7deg)}.note:nth-child(3n+1){transform:rotate(-.6deg)}
+.note:hover{transform:rotate(0) scale(1.03) translateY(-2px)}
+.note.pop{animation:drop .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*60ms)}
+@keyframes drop{from{transform:translateY(-30px) rotate(-6deg);opacity:0}}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.note .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.note .d{color:var(--mute);font-size:13px}
+.expired .note .d{color:var(--red);font-weight:700}.due .note .d{color:var(--orange);font-weight:700}
+.check{width:28px;height:28px;flex:none;border-radius:6px;border:3px solid var(--ink);background:#fff9e8;padding:0;color:var(--red);font-size:20px;line-height:1;box-shadow:none}
+.check.on{animation:stamp .4s}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-25deg)}100%{transform:none}}
+.note .ghost{color:var(--mute)}
+.done-wrap{margin-top:34px}
+.done-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 14px}
+.done-list .note{opacity:.7}.done-list .note b{text-decoration:line-through}
+.empty{color:var(--mute);font-family:var(--hand);padding:6px 4px;font-size:17px}
+
+/* Pappi */
+.pap{overflow:visible}
+.pap .body{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.pap .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.pupil{transition:transform .12s}
+.pap .armR{transform-origin:120px 138px}
+.pap-happy .armR{animation:wave 2.2s ease-in-out infinite}
+@keyframes wave{50%{transform:rotate(-14deg)}}
+.pap-party .body{animation:jump .55s ease-in-out infinite}
+@keyframes jump{50%{transform:translateY(-22px) rotate(2deg)}}
+.pap-worried .head{animation:shake .22s linear infinite}
+@keyframes shake{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+.sweat{animation:drip 1.4s ease-in infinite}
+@keyframes drip{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(34px);opacity:0}}
+.cf{animation:fall 2s linear infinite}
+@keyframes fall{from{transform:translateY(-30px) rotate(0)}to{transform:translateY(240px) rotate(540deg)}}
+.pap.hop .body{animation:jump .35s 2}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="fx"></div>
 
-<section id="login" class="hidden">
+<section id="login">
   <div class="mascot"></div>
   <h1>Willkommen zurück</h1>
-  <input id="pw" type="password" placeholder="Passwort" autocomplete="current-password">
+  <input id="pw" type="password" placeholder="Passwort" autocomplete="current-password" autofocus>
+  <label style="color:#e8d9b0;font-size:14px;display:flex;gap:8px;justify-content:center"><input id="showPw" type="checkbox"> Passwort anzeigen</label>
   <button id="loginBtn">Einloggen</button>
   <div class="err" id="loginErr"></div>
 </section>
 
 <div id="app" class="shell hidden">
   <aside>
-    <div class="hero">
-      <div class="mascot"></div>
-      <b id="msg"></b>
-      <small id="sub"></small>
-      <div class="stats" id="stats"></div>
+    <div>
+      <div class="stage"><div class="bubble" id="msg"></div><div class="mascot"></div><div class="floor"></div></div>
+      <div class="status"><span id="sub"></span><div class="stats" id="stats"></div></div>
     </div>
-
-    <div class="panel">
-      <h3>Neue Aufgabe</h3>
+    <div class="card panel">
+      <h3>Neuer Zettel</h3>
       <input id="title" placeholder="Was ist zu tun?" autocomplete="off">
       <input id="due" type="date">
       <div class="row2">
-        <button class="chip" data-add="0">Heute</button>
-        <button class="chip" data-add="1">Morgen</button>
-        <button class="chip" data-add="7">+1 Woche</button>
-        <button class="chip" data-add="30">+1 Monat</button>
+        <button class="chip" data-add="0">Heute</button><button class="chip" data-add="1">Morgen</button>
+        <button class="chip" data-add="7">+1 Woche</button><button class="chip" data-add="30">+1 Monat</button>
       </div>
-      <div class="row2">
-        <label><input id="monthly" type="checkbox"> jeden Monat wiederholen</label>
-      </div>
-      <button id="addBtn">Hinzufügen</button>
+      <div class="row2"><label><input id="monthly" type="checkbox"> jeden Monat wiederholen</label></div>
+      <button id="addBtn">Aufkleben</button>
     </div>
-
-    <button class="ghost" id="cogBtn">⚙️ Einstellungen</button>
-    <div class="panel hidden" id="settings">
-      <label>Name des Maskottchens<input id="sName"></label>
+    <button class="ghost" id="cogBtn">⚙ Einstellungen</button>
+    <div class="card panel hidden" id="settings">
+      <label>Name der Figur<input id="sName"></label>
       <label>Tage, bis "Abgelaufen" erscheint<input id="sGrace" type="number" min="0" max="365"></label>
       <label>"Bevorstehend" zeigen ab (Tage vorher)<input id="sSoon" type="number" min="1" max="365"></label>
       <label>Akzentfarbe<input id="sAccent" type="color"></label>
-      <div class="row2"><button id="saveSet">Speichern</button><button class="ghost" id="logout">Ausloggen</button></div>
+      <div class="row2"><button id="saveSet">Speichern</button><button class="ghost" id="logout" style="color:var(--ink)">Ausloggen</button></div>
     </div>
   </aside>
-
-  <main>
-    <div class="board" id="board"></div>
-    <div class="done-wrap" id="doneWrap"></div>
-  </main>
+  <main><div class="board" id="board"></div><div class="done-wrap" id="doneWrap"></div></main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -129,67 +162,86 @@ aside{display:grid;gap:14px}
 const SUPABASE_URL = "https://cafcrjlpxunxkvphxogf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VGgybtrkVEQWtMWn4KnopQ_J3n8TsP-";
 const EMAIL = "keyofmister1@gmail.com";
-// Voreinstellungen (gelten, bis du in der App etwas änderst)
-const DEFAULTS = { grace_days: 3, soon_days: 7, mascot_name: "Ember", accent: "#ff7a3d" };
+const DEFAULTS = { grace_days: 3, soon_days: 7, mascot_name: "Kartonfigur", accent: "#d6402a" };
 // =====================
-
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-let tasks = [], cfg = { ...DEFAULTS };
+if (!window.supabase) { $("loginErr").textContent = "Supabase konnte nicht geladen werden (Internet/Adblocker?)."; throw new Error("supabase fehlt"); }
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let tasks = [], cfg = { ...DEFAULTS }, mood = "happy", seen = new Set(), mx = innerWidth / 2, my = innerHeight / 3;
 
-// ---- Maskottchen: Ember, der kleine Drache ----
-function mascot(mood) {
-  const eyes = {
-    happy: `<ellipse cx="78" cy="98" rx="13" ry="15" fill="#fff"/><ellipse cx="122" cy="98" rx="13" ry="15" fill="#fff"/>
-      <circle cx="80" cy="100" r="8" fill="#1b1020"/><circle cx="124" cy="100" r="8" fill="#1b1020"/>
-      <circle cx="83" cy="96" r="3" fill="#fff"/><circle cx="127" cy="96" r="3" fill="#fff"/>`,
-    worried: `<ellipse cx="78" cy="100" rx="13" ry="15" fill="#fff"/><ellipse cx="122" cy="100" rx="13" ry="15" fill="#fff"/>
-      <circle cx="78" cy="104" r="7" fill="#1b1020"/><circle cx="122" cy="104" r="7" fill="#1b1020"/>
-      <circle cx="80" cy="101" r="2.5" fill="#fff"/><circle cx="124" cy="101" r="2.5" fill="#fff"/>
-      <path d="M62 82l24 7M138 82l-24 7" stroke="#1b1020" stroke-width="5" stroke-linecap="round"/>`,
-    party: `<path d="M66 100q12-16 24 0M110 100q12-16 24 0" stroke="#1b1020" stroke-width="6" fill="none" stroke-linecap="round"/>`
-  }[mood];
-  const mouth = {
-    happy: `<path d="M86 126q14 14 28 0" stroke="#1b1020" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-    worried: `<path d="M88 134q12-10 24 0" stroke="#1b1020" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M150 74q7 12 0 18q-7-6 0-18z" fill="#5ab0ff"/>`,
-    party: `<path d="M84 122q16 26 32 0z" fill="#1b1020"/><path d="M92 134q8 8 16 0q-8-4-16 0z" fill="#ff5470"/>
-      <path d="M116 126q22-6 34-26q8 20-6 36q-14 8-28-10z" fill="#ffb23e"/><path d="M122 126q14-4 22-16q2 12-6 22z" fill="#ff5470"/>
-      <path d="M40 40l6 10M160 36l-6 11M100 22v12M30 80l10 3M170 76l-10 4" stroke="#37d6b5" stroke-width="5" stroke-linecap="round"/>
-      <path d="M78 52l22-38l22 38z" fill="#ff7a3d"/><circle cx="100" cy="14" r="6" fill="#ffb23e"/>`
-  }[mood];
-  return `<svg viewBox="0 0 200 200" role="img" aria-label="Maskottchen ${mood}">
-  <ellipse cx="100" cy="188" rx="52" ry="8" fill="rgba(0,0,0,.28)"/>
-  <path d="M150 150q40 4 36-30q-6 14-26 14z" fill="#1fa58f"/><path d="M178 112l14-6l-4 16z" fill="#ffb23e"/>
-  <path d="M52 108q-34-10-38-50q26 8 46 26z" fill="#7a4fd6"/><path d="M148 108q34-10 38-50q-26 8-46 26z" fill="#7a4fd6"/>
-  <ellipse cx="100" cy="116" rx="62" ry="64" fill="#37d6b5"/>
-  <ellipse cx="100" cy="146" rx="36" ry="36" fill="#ffe9c7"/>
-  <path d="M74 138h52M70 150h60M76 162h48" stroke="#ffd29a" stroke-width="4" stroke-linecap="round"/>
-  <path d="M62 62l-10-30l30 18z" fill="#ffb23e"/><path d="M138 62l10-30l-30 18z" fill="#ffb23e"/>
-  <path d="M88 54l12-16l12 16z" fill="#1fa58f"/>
-  <ellipse cx="64" cy="118" rx="9" ry="6" fill="#ff7a9c" opacity=".55"/><ellipse cx="136" cy="118" rx="9" ry="6" fill="#ff7a9c" opacity=".55"/>
-  <ellipse cx="78" cy="184" rx="17" ry="8" fill="#1fa58f"/><ellipse cx="122" cy="184" rx="17" ry="8" fill="#1fa58f"/>
-  ${eyes}${mouth}</svg>`;
+// ---- Pappi ----
+const INK = "#2a1a12", SKIN = "#d9a066";
+function mascot(m) {
+  const w = m === "worried", p = m === "party";
+  const eye = (x, y) => `<g class="eye"><circle cx="${x}" cy="${y}" r="17" fill="#fff" stroke="${INK}" stroke-width="4"/><circle class="pupil" cx="${x}" cy="${y}" r="${w ? 4.5 : 8}" fill="${INK}"/></g>`;
+  const mouth = w ? `<path d="M86 114q7-8 14 0t14 0" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    : p ? `<path d="M84 104q16 24 32 0z" fill="${INK}"/><path d="M92 116q8 6 16 0" stroke="#b3201f" stroke-width="4" fill="none"/>`
+    : `<path d="M86 106q14 12 28 0" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const L = p ? "M80 138q-30-10-26-40" : "M80 138q-22 12-18 34", R = p ? "M120 138q30-10 26-40" : "M120 138q22 12 18 34";
+  const Le = p ? [54, 98] : [62, 172], Re = p ? [146, 98] : [138, 172];
+  const hand = ([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>`;
+  let extra = "";
+  if (w) extra = `<path class="sweat" d="M152 52q9 15 0 22q-9-7 0-22z" fill="#7fc4e8" stroke="${INK}" stroke-width="2"/>`;
+  if (p) for (let i = 0; i < 12; i++) extra += `<rect class="cf" x="${10 + i * 15}" y="0" width="7" height="9" fill="${["#b3201f", "#e8d9b0", "#d9a066", "#4c7a34"][i % 4]}" style="animation-delay:${-i * .17}s;animation-duration:${1.6 + (i % 3) * .4}s"/>`;
+  return `<svg viewBox="0 0 200 220" class="pap pap-${m}" role="img" aria-label="Maskottchen"><ellipse cx="100" cy="212" rx="44" ry="6" fill="rgba(0,0,0,.35)"/>
+  <g class="body">
+  <path d="M90 172v34M110 172v34M82 207h16M102 207h16" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+  <rect x="76" y="126" width="48" height="50" rx="6" fill="${INK}"/><rect x="92" y="126" width="16" height="50" fill="#e8d9b0" opacity=".85"/>
+  <path d="${L}" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>${hand(Le)}
+  <g class="armR"><path d="${R}" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>${hand(Re)}</g>
+  <g class="head"><rect x="52" y="30" width="96" height="102" rx="20" fill="${SKIN}" stroke="${INK}" stroke-width="5"/>
+  <path d="M64 124h20M118 46h20M58 72h8M134 118h8" stroke="#b27a3f" stroke-width="3" stroke-linecap="round"/>
+  <rect x="48" y="34" width="46" height="22" fill="#efe3c0" stroke="#8a7550" stroke-width="1.5" transform="rotate(-18 71 45)" opacity=".95"/>
+  ${eye(80, 82)}${eye(122, 80)}${mouth}</g></g>${extra}</svg>`;
 }
-function setMascot(mood) { document.querySelectorAll(".mascot").forEach(e => e.innerHTML = mascot(mood)); }
+function look() {
+  document.querySelectorAll(".pupil").forEach(p => {
+    const r = p.parentNode.getBoundingClientRect(), dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2);
+    const d = Math.hypot(dx, dy) || 1, k = Math.min(6, d / 14);
+    p.style.transform = `translate(${dx / d * k}px,${dy / d * k}px)`;
+  });
+}
+addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; look(); });
+addEventListener("touchmove", e => { mx = e.touches[0].clientX; my = e.touches[0].clientY; look(); }, { passive: true });
+function setMascot(m) { mood = m; document.querySelectorAll(".mascot").forEach(e => e.innerHTML = mascot(m)); look(); }
+const QUIPS = {
+  happy: ["Läuft. Ich beobachte dich.", "Keine Panik. Noch nicht.", "Zettel kleben ist mein Hobby.", "Ich bin nur aus Pappe, aber ich glaub an dich.", "Psst. Hinter dir.", "Schon was erledigt?"],
+  worried: ["Das ist ABGELAUFEN!", "Ich schwitze Pappe!", "Bitte. Mach. Was.", "Die Zettel starren mich an.", "Das riecht nach Frist."],
+  party: ["ALLES WEG!", "Ich tanze, obwohl ich keine Knie hab!", "Konfetti aus Altpapier!", "Du bist ein Held aus Karton!"]
+};
+let typer; function say(txt) {
+  const el = $("msg"); if (!el) return; clearInterval(typer); el.textContent = ""; let i = 0;
+  typer = setInterval(() => { el.textContent = txt.slice(0, ++i); if (i >= txt.length) clearInterval(typer); }, 28);
+}
+const quip = () => { const a = QUIPS[mood]; say(a[Math.random() * a.length | 0]); };
+function hop() { const s = document.querySelector("#app .pap"); if (s) { s.classList.remove("hop"); void s.getBoundingClientRect(); s.classList.add("hop"); } }
+document.addEventListener("click", e => { if (e.target.closest(".stage .mascot")) { hop(); quip(); } });
+setInterval(() => { if (!document.hidden && !$("app").classList.contains("hidden")) quip(); }, 14000);
+
+function burst(x, y) {
+  for (let i = 0; i < 20; i++) {
+    const e = document.createElement("i"); e.className = "bit";
+    e.style.cssText = `left:${x}px;top:${y}px;background:${["#b3201f", "#e8d9b0", "#d9a066", "#f1e4c4"][i % 4]}`; document.body.append(e);
+    const a = Math.random() * 6.28, v = 50 + Math.random() * 100;
+    e.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${Math.cos(a) * v}px,${Math.sin(a) * v + 90}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }],
+      { duration: 700 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => e.remove();
+  }
+}
+for (let i = 0; i < 16; i++) { const d = document.createElement("i"); d.className = "dust"; const s = 2 + Math.random() * 4;
+  d.style.cssText = `left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${14 + Math.random() * 20}s;animation-delay:${-Math.random() * 30}s`; $("fx").append(d); }
 
 // ---- Datum ----
 const pad = n => String(n).padStart(2, "0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const dayNum = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
 const today = () => iso(new Date());
-function plusDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); }
-function addMonth(s) {
-  const [y, m, d] = s.split("-").map(Number);
-  const last = new Date(y, m + 1, 0).getDate();
-  return iso(new Date(y, m, Math.min(d, last)));
-}
+const plusDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+function addMonth(s) { const [y, m, d] = s.split("-").map(Number); return iso(new Date(y, m, Math.min(d, new Date(y, m + 1, 0).getDate()))); }
 const fmt = s => new Date(s + "T00:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
 
-// ---- Einteilung ----
 function bucket(t) {
   if (t.done) return "done";
-  const diff = dayNum(today()) - dayNum(t.due); // >0 = überfällig
+  const diff = dayNum(today()) - dayNum(t.due);
   if (diff > cfg.grace_days) return "expired";
   if (diff >= 0) return "due";
   return -diff <= cfg.soon_days ? "soon" : "later";
@@ -203,102 +255,82 @@ function render() {
   tasks.forEach(t => g[bucket(t)].push(t));
   Object.values(g).forEach(a => a.sort((x, y) => x.due.localeCompare(y.due)));
   g.done.reverse();
-
+  let idx = 0;
   const board = $("board"); board.textContent = "";
   for (const [key, label] of COLS) {
-    const col = document.createElement("section"); col.className = "col " + key;
-    const h = document.createElement("h2");
-    const hl = document.createElement("span"); hl.textContent = label;
-    const n = document.createElement("span"); n.className = "n"; n.textContent = g[key].length;
-    h.append(hl, n); col.append(h);
-    if (!g[key].length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "Nichts hier."; col.append(e); }
-    g[key].forEach(t => col.append(taskEl(t)));
+    const col = document.createElement("section"); col.className = "card col " + key;
+    col.innerHTML = `<h2><span>${label}</span><span class="n">${g[key].length}</span></h2>`;
+    if (!g[key].length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "Leer. Herrlich."; col.append(e); }
+    g[key].forEach(t => col.append(noteEl(t, idx++)));
     board.append(col);
   }
-
   const dw = $("doneWrap"); dw.textContent = "";
   if (g.done.length) {
-    const col = document.createElement("section"); col.className = "col";
-    const h = document.createElement("h2");
-    h.innerHTML = `<span>Erledigt</span><span class="n">${g.done.length}</span>`;
+    const col = document.createElement("section"); col.className = "card col";
+    col.innerHTML = `<h2><span>Erledigt</span><span class="n">${g.done.length}</span></h2>`;
     const list = document.createElement("div"); list.className = "done-list";
-    g.done.slice(0, 12).forEach(t => list.append(taskEl(t)));
-    col.append(h, list); dw.append(col);
+    g.done.slice(0, 12).forEach(t => list.append(noteEl(t, idx++))); col.append(list); dw.append(col);
   }
-
+  tasks.forEach(t => seen.add(t.id));
   const open = tasks.length - g.done.length;
-  $("stats").innerHTML = [["red", "abgelaufen", g.expired.length], ["orange", "fällig", g.due.length],
-    ["blue", "bald", g.soon.length], ["green", "erledigt", g.done.length]]
+  $("stats").innerHTML = [["red", "abgelaufen", g.expired.length], ["orange", "fällig", g.due.length], ["blue", "bald", g.soon.length], ["green", "erledigt", g.done.length]]
     .map(([c, l, v]) => `<div class="stat ${c}"><b>${v}</b><br>${l}</div>`).join("");
-
-  const mood = g.expired.length ? "worried" : (!open && tasks.length ? "party" : "happy");
-  setMascot(mood);
-  $("msg").textContent = g.expired.length ? `${g.expired.length} abgelaufen – ran da!`
-    : g.due.length ? `${g.due.length} jetzt fällig`
-    : open ? "Alles im Plan." : tasks.length ? "Alles erledigt!" : "Noch keine Aufgaben.";
+  const nm = g.expired.length ? "worried" : (!open && tasks.length ? "party" : "happy");
+  const changed = nm !== mood || !document.querySelector("#app .pap");
+  if (changed) { setMascot(nm); quip(); }
   $("sub").textContent = `${cfg.mascot_name} · ${open} offen`;
 }
-function taskEl(t) {
-  const div = document.createElement("div"); div.className = "task";
-  const chk = document.createElement("button");
-  chk.className = "check"; chk.textContent = t.done ? "✓" : ""; chk.setAttribute("aria-label", "Erledigt umschalten");
-  chk.onclick = () => toggle(t);
+function noteEl(t, i) {
+  const div = document.createElement("div"); div.className = "note" + (seen.has(t.id) ? "" : " pop"); div.style.setProperty("--i", i);
+  const chk = document.createElement("button"); chk.className = "check" + (t.done ? " on" : ""); chk.textContent = t.done ? "✕" : "";
+  chk.setAttribute("aria-label", "Erledigt umschalten"); chk.onclick = ev => toggle(t, ev);
   const mid = document.createElement("div"); mid.className = "t";
   const b = document.createElement("b"); b.textContent = t.title;
-  const d = document.createElement("div"); d.className = "d";
-  d.textContent = fmt(t.due) + (t.monthly ? " · jeden Monat" : "");
+  const d = document.createElement("div"); d.className = "d"; d.textContent = fmt(t.due) + (t.monthly ? " · jeden Monat" : "");
   mid.append(b, d);
-  const del = document.createElement("button");
-  del.className = "ghost"; del.textContent = "✕"; del.setAttribute("aria-label", "Löschen");
-  del.onclick = () => remove(t);
-  div.append(chk, mid, del);
-  return div;
+  const del = document.createElement("button"); del.className = "ghost"; del.textContent = "✂"; del.setAttribute("aria-label", "Löschen");
+  del.onclick = () => remove(t, div);
+  div.append(chk, mid, del); return div;
 }
 
 // ---- Daten ----
 async function load() {
   const [t, s] = await Promise.all([sb.from("tasks").select("*"), sb.from("settings").select("*").maybeSingle()]);
-  tasks = t.data || [];
-  cfg = { ...DEFAULTS, ...(s.data || {}) };
-  // alte Standardwerte (Mochi/Grün) durch das neue Design ersetzen, solange nichts selbst eingestellt wurde
-  if (cfg.mascot_name === "Mochi") cfg.mascot_name = DEFAULTS.mascot_name;
-  if (cfg.accent === "#3fa66b") cfg.accent = DEFAULTS.accent;
+  tasks = t.data || []; cfg = { ...DEFAULTS, ...(s.data || {}) };
+  if (["Mochi", "Ember", "Pappi"].includes(cfg.mascot_name)) cfg.mascot_name = DEFAULTS.mascot_name;
+  if (["#3fa66b", "#ff7a3d"].includes(cfg.accent)) cfg.accent = DEFAULTS.accent;
   render();
 }
 async function add() {
-  const title = $("title").value.trim();
-  if (!title) return $("title").focus();
-  const due = $("due").value || today();
-  const { data, error } = await sb.from("tasks").insert({ title, due, monthly: $("monthly").checked }).select().single();
+  const title = $("title").value.trim(); if (!title) return $("title").focus();
+  const { data, error } = await sb.from("tasks").insert({ title, due: $("due").value || today(), monthly: $("monthly").checked }).select().single();
   if (error) return alert(error.message);
-  tasks.push(data); $("title").value = ""; $("monthly").checked = false; $("title").focus(); render();
+  tasks.push(data); $("title").value = ""; $("monthly").checked = false; $("title").focus(); render(); hop(); say("Aufgeklebt!");
 }
-async function toggle(t) {
+async function toggle(t, ev) {
   const done = !t.done;
   const { error } = await sb.from("tasks").update({ done }).eq("id", t.id);
   if (error) return alert(error.message);
   t.done = done;
-  if (done && t.monthly) { // nächste Monats-Aufgabe anlegen
+  if (done) { burst(ev.clientX, ev.clientY); hop(); }
+  if (done && t.monthly) {
     const next = addMonth(t.due);
     if (!tasks.some(x => !x.done && x.monthly && x.title === t.title && x.due === next)) {
-      const { data } = await sb.from("tasks").insert({ title: t.title, due: next, monthly: true }).select().single();
-      if (data) tasks.push(data);
+      const { data } = await sb.from("tasks").insert({ title: t.title, due: next, monthly: true }).select().single(); if (data) tasks.push(data);
     }
   }
-  render();
+  render(); if (done) say(["Zack, weg damit!", "Stark. Papp-stark.", "Einer weniger!"][Math.random() * 3 | 0]);
 }
-async function remove(t) {
+async function remove(t, el) {
   if (!confirm(`"${t.title}" löschen?`)) return;
   await sb.from("tasks").delete().eq("id", t.id);
-  tasks = tasks.filter(x => x.id !== t.id); render();
+  tasks = tasks.filter(x => x.id !== t.id);
+  el.animate([{ transform: "none", opacity: 1 }, { transform: "translateX(120%) rotate(14deg)", opacity: 0 }], { duration: 380, easing: "ease-in" }).onfinish = render;
+  say("*ratsch*");
 }
 async function saveSettings() {
-  const row = {
-    mascot_name: $("sName").value.trim() || DEFAULTS.mascot_name,
-    grace_days: Math.max(0, +$("sGrace").value || 0),
-    soon_days: Math.max(1, +$("sSoon").value || 1),
-    accent: $("sAccent").value
-  };
+  const row = { mascot_name: $("sName").value.trim() || DEFAULTS.mascot_name, grace_days: Math.max(0, +$("sGrace").value || 0),
+    soon_days: Math.max(1, +$("sSoon").value || 1), accent: $("sAccent").value };
   const { data: u } = await sb.auth.getUser();
   const { error } = await sb.from("settings").upsert({ user_id: u.user.id, ...row });
   if (error) return alert(error.message);
@@ -308,33 +340,33 @@ async function saveSettings() {
 // ---- Login ----
 async function login() {
   $("loginErr").textContent = "";
-  const { error } = await sb.auth.signInWithPassword({ email: EMAIL, password: $("pw").value });
-  if (error) { $("loginErr").textContent = "Falsches Passwort."; return; }
-  start();
+  try {
+    const { error } = await sb.auth.signInWithPassword({ email: EMAIL, password: $("pw").value });
+    if (error) { $("loginErr").textContent = /invalid/i.test(error.message) ? "Falsches Passwort." : "Fehler: " + error.message; return; }
+    start();
+  } catch (e) { $("loginErr").textContent = "Fehler: " + e.message; }
 }
-async function start() {
-  $("login").classList.add("hidden"); $("app").classList.remove("hidden");
-  $("due").value = today(); await load();
-}
-$("loginBtn").onclick = login;
-$("pw").onkeydown = e => e.key === "Enter" && login();
-$("addBtn").onclick = add;
-$("title").onkeydown = e => e.key === "Enter" && add();
-document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => $("due").value = plusDays(+b.dataset.add));
-$("saveSet").onclick = saveSettings;
-$("logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
-$("cogBtn").onclick = () => {
-  $("sName").value = cfg.mascot_name; $("sGrace").value = cfg.grace_days;
-  $("sSoon").value = cfg.soon_days; $("sAccent").value = cfg.accent;
+async function start() { $("login").classList.add("hidden"); $("app").classList.remove("hidden"); $("due").value = today(); mood = ""; await load(); }
+
+// WICHTIG: addEventListener, damit normales Tippen nie blockiert wird
+$("loginBtn").addEventListener("click", login);
+$("pw").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+$("showPw").addEventListener("change", e => { $("pw").type = e.target.checked ? "text" : "password"; });
+$("addBtn").addEventListener("click", add);
+$("title").addEventListener("keydown", e => { if (e.key === "Enter") add(); });
+document.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => { $("due").value = plusDays(+b.dataset.add); }));
+$("saveSet").addEventListener("click", saveSettings);
+$("logout").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+$("cogBtn").addEventListener("click", () => {
+  $("sName").value = cfg.mascot_name; $("sGrace").value = cfg.grace_days; $("sSoon").value = cfg.soon_days; $("sAccent").value = cfg.accent;
   $("settings").classList.toggle("hidden");
-};
-// auf dem PC: Daten neu laden, wenn man zum Tab zurückkehrt (Sync mit dem Handy)
+});
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("app").classList.contains("hidden")) load(); });
 
 (async () => {
   setMascot("happy");
-  const { data } = await sb.auth.getSession();
-  if (data.session) start(); else $("login").classList.remove("hidden");
+  try { const { data } = await sb.auth.getSession(); if (data.session) start(); }
+  catch (e) { $("loginErr").textContent = "Gespeicherte Anmeldung nicht lesbar – bitte neu einloggen."; }
 })();
 </script>
 </body>
